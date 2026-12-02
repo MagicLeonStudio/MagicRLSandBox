@@ -3,7 +3,7 @@ export interface TutorialSection {
   heading: string;
   body: string;
   formula?: string;       // KaTeX 渲染
-  demo?: "dp" | "mdp" | "mctd" | "cliff" | "pg" | "ppo" | "dqn" | "alphazero";    // 嵌入的交互演示组件
+  demo?: "dp" | "mdp" | "mctd" | "cliff" | "pg" | "ppo" | "dqn" | "alphazero" | "dyna";    // 嵌入的交互演示组件
 }
 
 export interface Tutorial {
@@ -54,18 +54,18 @@ export const tutorials: Tutorial[] = [
       {
         heading: "Bellman 最优方程",
         body: "Bellman 最优性方程指出：最优价值函数是其自身经 max-算子变换的不动点。这个自指结构是 70 年来几乎所有 RL 算法的代数原点——价值迭代直接把它变成迭代格式，Q-learning 采样近似它，深度 RL 用神经网络参数化它。",
-        formula: "V^*(s)=\\max_a\\sum_{s\'}P(s\'|s,a)\\Big[R(s,a,s\')+\\gamma V^*(s\')\\Big]",
+        formula: "V^*(s)=\\max_a\\sum_{s'}P(s'|s,a)\\Big[R(s,a,s')+\\gamma V^*(s')\\Big]",
       },
       {
         heading: "价值迭代（VI）",
         body: "反复应用 Bellman 最优算子 T：每轮对所有状态做同步扫描更新。由于 T 是 γ-压缩映射（Banach 不动点定理保证），迭代必然收敛到唯一不动点 V*。残差 Δ_k = max_s|V_{k+1}(s)−V_k(s)| 以 γ 的速率指数衰减——拖动下方 γ 滑杆，观察收敛速度如何随折扣因子变化。",
-        formula: "V_{k+1}(s)\\leftarrow\\max_a\\sum_{s\'}P(s\'|s,a)\\big[R(s,a,s\')+\\gamma V_k(s\')\\big]",
+        formula: "V_{k+1}(s)\\leftarrow\\max_a\\sum_{s'}P(s'|s,a)\\big[R(s,a,s')+\\gamma V_k(s')\\big]",
         demo: "dp",
       },
       {
         heading: "策略迭代（PI）",
         body: "策略迭代交替执行两步：策略评估（把当前策略的价值 V^π 解出来）与策略改进（对 V^π 贪心化）。有限 MDP 上它有限步内必然收敛到最优策略。切换上方 Tab 对比两种算法在同一张地图上的收敛过程——VI 是'每轮小步靠近'，PI 是'评估到底再大幅改进'。",
-        formula: "V^{\\pi}(s)=\\sum_{s\'}P\\big(s\'|s,\\pi(s)\\big)\\big[R+\\gamma V^{\\pi}(s\')\\big],\\qquad \\pi'(s)=\\arg\\max_a Q^{\\pi}(s,a)",
+        formula: "V^{\\pi}(s)=\\sum_{s'}P\\big(s'|s,\\pi(s)\\big)\\big[R+\\gamma V^{\\pi}(s')\\big],\\qquad \\pi'(s)=\\arg\\max_a Q^{\\pi}(s,a)",
       },
       {
         heading: "维度灾难：历史的反击",
@@ -182,8 +182,27 @@ export const tutorials: Tutorial[] = [
       },
       {
         heading: "Tiny AlphaZero：把闭环跑给你看",
-        body: "下方演示在 5×5 三子连线棋上完整执行 PUCT 搜索、自我对弈与策略价值训练。搜索页可以亲手对弈：每落一子都能看到根节点动作统计（访问 N、均值 Q、先验 P、PUCT），并对比网络先验 p 与 MCTS 访问分布 π 两张热力图；训练页点「播放」后，棋盘逐手展示自我对弈、统计表随每手刷新，每轮迭代 24 局、每步 300 次模拟，并定期用深度受限 minimax 做独立评估。求解器只用于评估，绝不出现在训练数据里。",
+        body: "下方演示在 5×5 三子连线棋上完整执行 PUCT 搜索、自我对弈与策略价值训练。搜索页可以逐点查看每个动作的访问次数、均值 Q、先验 P 与 PUCT 分数，并比较网络先验 p 与 MCTS 访问分布 π；训练页每轮进行 24 局自我对弈，每步 300 次模拟，并定期用深度受限 minimax 做独立评估。求解器只用于评估，绝不出现在训练数据里。",
         demo: "alphazero",
+      },
+    ],
+  },
+  {
+    id: "dyna",
+    no: 10,
+    title: "模型基强化学习：当智能体开始想象未来",
+    subtitle: "Dyna 架构、世界模型与想象经验的规划",
+    act: "第三幕 · 深度强化学习革命",
+    ready: false,
+    sections: [
+      {
+        heading: "从试错到想象：Dyna 的一体两面",
+        body: "无模型方法把每个真实步只用于一次价值更新；Dyna-Q（Sutton 1990）让同一个真实步再做两件事——学习一个世界模型，并用模型生成想象经验反复规划。规划把价值反向传播的速度从「一步一个脚印」提升到「一步复盘全局」，样本效率随规划步数成倍改善。",
+      },
+      {
+        heading: "想象的价值与代价：规划扫描与封堵迷宫",
+        body: "下方演示在 6×6 迷宫上运行 Dyna-Q。第一页实时观察模型学习：每个真实步写入模型，再抽 k 条想象经验做规划。第二页扫描规划步数 k = 0 / 5 / 50，同种子对比收敛速度。第三页复刻 Sutton 经典的封堵迷宫：第 40 局落闸封死最短路，有模型的智能体在撞墙同一局就完成重新规划，无模型智能体要用十倍的真实局数才能恢复。",
+        demo: "dyna",
       },
     ],
   },
