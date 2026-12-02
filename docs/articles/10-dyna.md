@@ -19,16 +19,16 @@ Column article 10. Model-free methods spend each real step on a single value upd
 Model learning (deterministic case):
 
 $$
-\hat{\mathcal{T}}(s, a) \leftarrow s', \qquad \hat{r}(s, a) \leftarrow r
+\hat{\mathcal{T}}(s, a) \leftarrow s^{\\prime}, \qquad \hat{r}(s, a) \leftarrow r
 $$
 
-Planning backup on imagined experience $(s, a, \hat{r}, \hat{s}')$ sampled from the model:
+Planning backup on imagined experience $(s, a, \hat{r}, \hat{s}^{\\prime})$ sampled from the model:
 
 $$
-Q(s,a) \leftarrow Q(s,a) + \alpha\left[\hat{r} + \gamma \max_{a'} Q(\hat{s}', a') - Q(s,a)\right]
+Q(s,a) \leftarrow Q(s,a) + \alpha\left[\hat{r} + \gamma \max_{a^{\\prime}} Q(\hat{s}^{\\prime}, a^{\\prime}) - Q(s,a)\right]
 $$
 
-One real step $(s,a,r,s')$ performs: direct Q backup + model update + k planning backups.
+One real step $(s,a,r,s^{\\prime})$ performs: direct Q backup + model update + k planning backups.
 
 ## Reading
 
@@ -39,4 +39,4 @@ One real step $(s,a,r,s')$ performs: direct Q backup + model update + k planning
 
 ## Companion demo
 
-- Tutorial page: `/tutorials/dyna` in MagicRLSandBox (v1.2) — live model learning (model accuracy + greedy policy on the maze), planning sweep k = 0/5/50, and the blocking maze with a 5-seed recovery summary. All curves are computed live in the browser with fixed seeds.
+- Tutorial page: `/tutorials/dyna` in MagicRLSandBox (v1.1) — live model learning (model accuracy + greedy policy on the maze), planning sweep k = 0/5/50, and the blocking maze with a 5-seed recovery summary. All curves are computed live in the browser with fixed seeds.
