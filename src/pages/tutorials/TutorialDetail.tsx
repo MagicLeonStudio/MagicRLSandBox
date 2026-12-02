@@ -9,8 +9,11 @@ import PolicyGradientDemo from "@/components/PolicyGradientDemo";
 import PPODemo from "@/components/PPODemo";
 import DQNDemo from "@/components/DQNDemo";
 import AlphaZeroDemo from "@/components/AlphaZeroDemo";
-import MDPDemo from "@/components/MDPDemo";
+import DynaQDemo from "@/components/DynaQDemo";
+import ValueHeatmap from "@/components/ValueHeatmap";
 import { Button } from "@/components/ui/button";
+
+const ZERO25 = new Array(25).fill(0);
 
 export default function TutorialDetail() {
   const { id } = useParams();
@@ -25,7 +28,7 @@ export default function TutorialDetail() {
     );
   }
 
-  const wide = t.id === "dqn" || t.id === "alphago";
+  const wide = t.id === "dqn" || t.id === "alphago" || t.id === "dyna";
 
   return (
     <div className={`${wide ? "max-w-7xl" : "max-w-3xl"} mx-auto space-y-8`}>
@@ -51,9 +54,11 @@ export default function TutorialDetail() {
 
       {t.sections.map((sec, i) => (
         <section key={i} className="space-y-3">
-          <h2 className="text-xl font-semibold border-l-2 border-accent-yellow pl-3">{sec.heading}</h2>
-          <p className="text-foreground/90 leading-relaxed text-[15px]">{sec.body}</p>
-          {sec.formula && <TeX math={sec.formula} block />}
+          <div className={wide ? "max-w-3xl" : undefined}>
+            <h2 className="text-xl font-semibold border-l-2 border-accent-yellow pl-3">{sec.heading}</h2>
+            <p className="text-foreground/90 leading-relaxed text-[15px] mt-3">{sec.body}</p>
+            {sec.formula && <TeX math={sec.formula} block />}
+          </div>
           {sec.demo === "dp" && <DPDemo />}
           {sec.demo === "mctd" && <MCTDDemo />}
           {sec.demo === "cliff" && <CliffWalkDemo />}
@@ -61,7 +66,12 @@ export default function TutorialDetail() {
           {sec.demo === "ppo" && <PPODemo />}
           {sec.demo === "dqn" && <DQNDemo />}
           {sec.demo === "alphazero" && <AlphaZeroDemo />}
-          {sec.demo === "mdp" && <MDPDemo />}
+          {sec.demo === "dyna" && <DynaQDemo />}
+          {sec.demo === "mdp" && (
+            <div className="flex justify-center bg-black/30 rounded-lg p-4">
+              <ValueHeatmap size={5} values={ZERO25} goal={24} showValues={false} />
+            </div>
+          )}
         </section>
       ))}
     </div>
